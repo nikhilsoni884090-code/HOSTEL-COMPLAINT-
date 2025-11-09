@@ -1,0 +1,358 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard — StanzaKey{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="d-flex justify-content-between align-items-center mb-4 page-header">
+    <h2 class="fw-bold">
+        <i class="fa-solid fa-gauge-high text-primary"></i> Admin Dashboard
+    </h2>
+</div>
+
+<!-- STATISTICS CARDS -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <div class="card stat-card stat-total shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Total Complaints</h6>
+                <h3 class="fw-bold">{{ analytics.get('total', 0) }}</h3>
+                <i class="fa-solid fa-clipboard-list stat-icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card stat-resolved shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Resolved</h6>
+                <h3 class="fw-bold">{{ analytics.get('resolved', 0) }}</h3>
+                <i class="fa-solid fa-circle-check stat-icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card stat-progress shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">In Progress</h6>
+                <h3 class="fw-bold">{{ analytics.get('in_progress', 0) }}</h3>
+                <i class="fa-solid fa-spinner stat-icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card stat-card stat-pending shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted">Pending</h6>
+                <h3 class="fw-bold">{{ analytics.get('pending', 0) }}</h3>
+                <i class="fa-solid fa-clock stat-icon"></i>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- CHARTS ROW -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6">
+        <div class="card shadow-sm chart-card">
+            <div class="card-body">
+                <h5 class="fw-bold"><i class="fa-solid fa-chart-pie text-primary"></i> Complaints by Category</h5>
+                <canvas id="categoryChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm chart-card">
+            <div class="card-body">
+                <h5 class="fw-bold"><i class="fa-solid fa-chart-line text-primary"></i> Monthly Complaint Trend</h5>
+                <canvas id="monthlyChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- FILTER SECTION -->
+<div class="card shadow-sm mb-4 filter-card">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('admin_dashboard') }}" class="row g-3 align-items-end">
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Search</label>
+                <input type="text" name="search" class="form-control shadow-sm"
+                       placeholder="Student or title…" value="{{ filters.search }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Status</label>
+                <select name="status" class="form-select shadow-sm">
+                    <option value="">All</option>
+                    <option value="Pending" {% if filters.status=='Pending' %}selected{% endif %}>Pending</option>
+                    <option value="In Progress" {% if filters.status=='In Progress' %}selected{% endif %}>In Progress</option>
+                    <option value="Resolved" {% if filters.status=='Resolved' %}selected{% endif %}>Resolved</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">Category</label>
+                <select name="category" class="form-select shadow-sm">
+                    <option value="">All</option>
+                    {% set categories = ['Electricity','Water','Food','Cleanliness','Internet','Furniture','Noise','Security','Maintenance','Other'] %}
+                    {% for cat in categories %}
+                    <option value="{{cat}}" {% if filters.category==cat %}selected{% endif %}>{{cat}}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100 shadow-sm">
+                    <i class="fa-solid fa-magnifying-glass"></i> Filter
+                </button>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary w-100 mt-2 shadow-sm">Clear</a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- COMPLAINT LIST -->
+<h3 class="fw-bold mb-3"><i class="fa-solid fa-list text-primary"></i> All Complaints</h3>
+
+<div class="card shadow-sm table-card">
+    <div class="card-body">
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Student</th>
+                        <th>Category</th>
+                        <th>Title</th>
+                        <th>Filed</th>
+                        <th>Status</th>
+                        <th>Proof</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% if complaints %}
+                    {% for c in complaints %}
+                    <tr>
+                        <td>{{ c.id }}</td>
+                        <td>
+                            <strong>{{ c.student_name }}</strong><br>
+                            <small class="text-muted">{{ c.student_email }}</small>
+                        </td>
+                        <td><span class="badge bg-primary-soft px-3">{{ c.category }}</span></td>
+                        <td>{{ c.title }}</td>
+                        <td>{{ c.date_filed }}</td>
+
+                        <td>
+                            {% if c.status=='Pending' %}
+                                <span class="badge bg-warning text-dark rounded-pill px-3">Pending</span>
+                            {% elif c.status=='In Progress' %}
+                                <span class="badge bg-info text-dark rounded-pill px-3">In Progress</span>
+                            {% else %}
+                                <span class="badge bg-success rounded-pill px-3">Resolved</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if c.proof_path and c.proof_path != 'uploads/' %}
+                                <a href="{{ url_for('uploaded_file', filename=c.proof_path.split('/')[-1]) }}"
+                                   class="btn btn-sm btn-outline-primary">
+                                   View
+                                </a>
+                            {% else %}
+                                <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <button type="button"
+                                class="btn btn-primary btn-sm shadow-sm"
+                                data-bs-target="#updateModal"
+                                data-bs-toggle="modal"
+                                data-complaint-id="{{ c.id }}"
+                                data-complaint-title="{{ c.title }}"
+                                data-complaint-description="{{ c.description }}"
+                                data-complaint-student="{{ c.student_name }}"
+                                data-complaint-status="{{ c.status }}"
+                                data-complaint-remark="{{ c.admin_remark }}">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="8" class="text-center py-4 text-muted">No complaints found.</td></tr>
+                {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+<!-- UPDATE MODAL -->
+<div class="modal fade" id="updateModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content glass-card">
+
+            <form id="updateForm" method="POST" action="">
+                <div class="modal-header border-0">
+                    <h5 class="fw-bold"><i class="fa-solid fa-pen-to-square text-primary"></i> Update Complaint</h5>
+                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <p class="mb-3">
+                        <strong>Student:</strong> <span id="modalStudentName"></span><br>
+                        <strong>Title:</strong> <span id="modalComplaintTitle"></span>
+                    </p>
+
+                    <label class="fw-semibold">Description</label>
+                    <textarea id="modalDescription" class="form-control mb-3 shadow-sm" rows="4" readonly></textarea>
+
+                    <label class="fw-semibold">Update Status</label>
+                    <select id="modalStatus" name="status" class="form-select shadow-sm mb-3">
+                        <option>Pending</option>
+                        <option>In Progress</option>
+                        <option>Resolved</option>
+                    </select>
+
+                    <label class="fw-semibold">Admin Remark</label>
+                    <textarea id="modalRemark" name="admin_remark"
+                              class="form-control shadow-sm" rows="3"></textarea>
+
+                </div>
+
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary shadow-sm" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary shadow-sm">
+                        <i class="fa-solid fa-check-circle"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<!-- PAGE STYLES -->
+<style>
+    .page-header { animation: fadeDown 0.6s ease; }
+    @keyframes fadeDown {
+        from {opacity: 0; transform: translateY(-15px);}
+        to {opacity: 1; transform: translateY(0);}
+    }
+
+    .stat-card {
+        border-radius: 16px;
+        background: white;
+        position: relative;
+        overflow: hidden;
+        animation: fadeUp 0.6s ease;
+    }
+    @keyframes fadeUp {
+        from {opacity: 0; transform: translateY(20px);}
+        to {opacity: 1; transform: translateY(0);}
+    }
+
+    .stat-card .stat-icon {
+        position: absolute;
+        right: 15px;
+        bottom: 15px;
+        font-size: 35px;
+        opacity: 0.15;
+    }
+
+    .stat-total { border-left: 6px solid #0d6efd; }
+    .stat-resolved { border-left: 6px solid #198754; }
+    .stat-progress { border-left: 6px solid #0dcaf0; }
+    .stat-pending { border-left: 6px solid #ffc107; }
+
+    .bg-primary-soft {
+        background: #e9f1ff;
+        color: #0d6efd;
+    }
+
+    .glass-card {
+        background: rgba(255,255,255,0.9);
+        border-radius: 18px;
+        backdrop-filter: blur(8px);
+    }
+
+    .table-card {
+        border-radius: 18px;
+        animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+        from {opacity: 0;}
+        to {opacity: 1;}
+    }
+
+    .chart-card { border-radius: 18px; }
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const analyticsData = {{ analytics | tojson | safe }};
+
+    // PIE / DOUGHNUT
+    new Chart(document.getElementById("categoryChart"), {
+        type: "doughnut",
+        data: {
+            labels: Object.keys(analyticsData.category_stats),
+            datasets: [{
+                data: Object.values(analyticsData.category_stats),
+            }]
+        }
+    });
+
+    // MONTHLY LINE
+    new Chart(document.getElementById("monthlyChart"), {
+        type: "line",
+        data: {
+            labels: Object.keys(analyticsData.monthly_trend),
+            datasets: [{
+                data: Object.values(analyticsData.monthly_trend),
+                borderWidth: 2
+            }]
+        }
+    });
+
+    // UPDATE MODAL SCRIPT
+    document.getElementById("updateModal").addEventListener("show.bs.modal", function (event) {
+        var button = event.relatedTarget;
+
+        var id = button.getAttribute("data-complaint-id");
+
+        document.getElementById("modalStudentName").textContent = button.getAttribute("data-complaint-student");
+        document.getElementById("modalComplaintTitle").textContent = button.getAttribute("data-complaint-title");
+        document.getElementById("modalDescription").value = button.getAttribute("data-complaint-description");
+        document.getElementById("modalStatus").value = button.getAttribute("data-complaint-status");
+        document.getElementById("modalRemark").value = button.getAttribute("data-complaint-remark");
+
+        let actionUrl = "{{ url_for('update_complaint', complaint_id=0) }}".replace("0", id);
+        document.getElementById("updateForm").setAttribute("action", actionUrl);
+    });
+</script>
+
+{% endblock %}

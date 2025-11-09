@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Register — StanzaKey{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6 col-lg-4">
+
+        <div class="card shadow-sm border-0 register-card">
+            <div class="card-body p-4">
+
+                <h3 class="text-center mb-3 fw-bold">
+                    <i class="fa-solid fa-user-plus text-primary"></i>
+                    Create Account
+                </h3>
+
+                <p class="text-center text-muted mb-4">
+                    Register as a StanzaKey student
+                </p>
+
+                <!-- Registration Form -->
+                <form method="POST" action="{{ url_for('register') }}">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="name">
+                            <i class="fa-solid fa-user"></i> Full Name
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control form-control-lg shadow-sm"
+                            id="name"
+                            name="name"
+                            placeholder="Enter your full name"
+                            required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="email">
+                            <i class="fa-solid fa-envelope"></i> Email Address
+                        </label>
+                        <input
+                            type="email"
+                            class="form-control form-control-lg shadow-sm"
+                            id="email"
+                            name="email"
+                            placeholder="Enter a valid email"
+                            required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="password">
+                            <i class="fa-solid fa-lock"></i> Password
+                        </label>
+                        <input
+                            type="password"
+                            class="form-control form-control-lg shadow-sm"
+                            id="password"
+                            name="password"
+                            placeholder="Create a strong password"
+                            required>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg shadow">
+                            <i class="fa-solid fa-user-check"></i> Register
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div class="card-footer text-center py-3 bg-white border-0">
+                <small class="text-muted">
+                    Already have an account?
+                    <a href="{{ url_for('login') }}" class="fw-semibold">Login here</a>
+                </small>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+
+<style>
+    /* Register Card Animations & Style */
+    .register-card {
+        border-radius: 18px;
+        animation: slideUp 0.6s ease;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(6px);
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(25px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-control-lg {
+        border-radius: 10px;
+    }
+</style>
+{% endblock %}

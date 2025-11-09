@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+
+{% block title %}My Complaints — StanzaKey{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4 page-header">
+    <h2 class="fw-bold">
+        <i class="fa-solid fa-clipboard-list text-primary"></i>
+        Welcome, {{ session.name }}
+    </h2>
+
+    <button type="button" class="btn btn-primary btn-lg shadow-sm" data-bs-toggle="modal" data-bs-target="#newComplaintModal">
+        <i class="fa-solid fa-plus"></i> File New Complaint
+    </button>
+</div>
+
+<!-- ✅ File Complaint Modal -->
+<div class="modal fade" id="newComplaintModal" tabindex="-1" aria-labelledby="newComplaintModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content glass-card">
+            <form method="POST" action="{{ url_for('add_complaint') }}" enctype="multipart/form-data" id="complaintForm">
+                
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold" id="newComplaintModalLabel">
+                        <i class="fa-solid fa-pen-to-square text-primary"></i> File a New Complaint
+                    </h5>
+                    <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Complaint Title</label>
+                        <input type="text" class="form-control form-control-lg shadow-sm" id="title" name="title" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Category</label>
+                        <select class="form-select form-select-lg shadow-sm" id="category" name="category" required>
+                            <option value="" disabled selected>-- Select a category --</option>
+                            <option>Electricity</option>
+                            <option>Water</option>
+                            <option>Food</option>
+                            <option>Cleanliness</option>
+                            <option>Internet</option>
+                            <option>Furniture</option>
+                            <option>Noise</option>
+                            <option>Security</option>
+                            <option>Maintenance</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea class="form-control shadow-sm" id="description" name="description" rows="4" required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Upload Proof (Optional)</label>
+                        <input class="form-control shadow-sm" type="file" id="proof" name="proof">
+                        <small class="text-muted">Allowed: Images, video, audio, docs, zip (Max: 25 MB)</small>
+                        <div id="file-error" class="text-danger mt-2" style="display:none;"></div>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary shadow-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary shadow-sm" id="submitComplaintBtn">
+                        <i class="fa-solid fa-paper-plane"></i> Submit Complaint
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ✅ Complaint History -->
+<h3 class="fw-bold mt-4 mb-3">
+    <i class="fa-solid fa-clock-rotate-left text-primary"></i>
+    Complaint History
+</h3>
+
+<div class="card shadow-sm border-0 table-card animate-fadein">
+    <div class="card-body">
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Category</th>
+                        <th>Title</th>
+                        <th>Date Filed</th>
+                        <th>Status</th>
+                        <th>Admin Remark</th>
+                        <th>Proof</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% if complaints %}
+                    {% for complaint in complaints %}
+                    <tr>
+                        <td>{{ complaint.id }}</td>
+                        <td><span class="badge bg-primary-soft">{{ complaint.category }}</span></td>
+                        <td class="fw-semibold">{{ complaint.title }}</td>
+                        <td>{{ complaint.date_filed }}</td>
+
+                        <td>
+                            {% if complaint.status == 'Pending' %}
+                                <span class="badge bg-warning text-dark rounded-pill px-3">Pending</span>
+                            {% elif complaint.status == 'In Progress' %}
+                                <span class="badge bg-info text-dark rounded-pill px-3">In Progress</span>
+                            {% else %}
+                                <span class="badge bg-success rounded-pill px-3">Resolved</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ complaint.admin_remark or '—' }}</td>
+
+                        <td>
+                            {% if complaint.proof_path and complaint.proof_path != 'uploads/' %}
+                                <a href="{{ url_for('uploaded_file', filename=complaint.proof_path.split('/')[-1]) }}"
+                                   target="_blank" class="btn btn-sm btn-outline-primary">
+                                   View Proof
+                                </a>
+                            {% else %}
+                                <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if complaint.status == 'Pending' %}
+                                <a href="{{ url_for('delete_complaint', complaint_id=complaint.id) }}"
+                                   class="btn btn-danger btn-sm shadow-sm"
+                                   onclick="return confirm('Delete this complaint?');">
+                                   <i class="fa-solid fa-trash"></i>
+                                </a>
+                            {% else %}
+                                <button class="btn btn-secondary btn-sm shadow-sm" disabled>
+                                    <i class="fa-solid fa-ban"></i>
+                                </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            No complaints filed yet.
+                        </td>
+                    </tr>
+                {% endif %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- ✅ Extra Page Styling -->
+<style>
+    .page-header {
+        animation: fadeDown 0.6s ease;
+    }
+
+    @keyframes fadeDown {
+        from { opacity: 0; transform: translateY(-15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 18px;
+        backdrop-filter: blur(8px);
+        animation: fadeUp 0.5s ease;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .table-card {
+        border-radius: 16px;
+    }
+
+    .animate-fadein {
+        animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .bg-primary-soft {
+        background: #e7f1ff;
+        color: #0d6efd;
+    }
+</style>
+
+
+{% endblock %}
+
+{% block scripts %}
+<!-- ✅ File Validation Script (unchanged but cleaner) -->
+<script>
+    const complaintForm = document.getElementById('complaintForm');
+    const fileInput = document.getElementById('proof');
+    const fileError = document.getElementById('file-error');
+    const submitBtn = document.getElementById('submitComplaintBtn');
+
+    const MAX_FILE_SIZE = 25 * 1024 * 1024;
+    const ALLOWED_EXT = ["txt","pdf","doc","docx","zip","rar","png","jpg","jpeg","gif","bmp","webp","mp4","avi","mov","mkv","webm","mp3","wav","ogg","m4a","aac"];
+
+    fileInput.addEventListener("change", () => {
+        const file = fileInput.files[0];
+        if (!file) { fileError.style.display = "none"; submitBtn.disabled = false; return; }
+
+        const ext = file.name.split(".").pop().toLowerCase();
+
+        if (file.size > MAX_FILE_SIZE) {
+            fileError.innerText = "File too large (max 25 MB)";
+            fileError.style.display = "block";
+            submitBtn.disabled = true;
+        } else if (!ALLOWED_EXT.includes(ext)) {
+            fileError.innerText = "Unsupported file type!";
+            fileError.style.display = "block";
+            submitBtn.disabled = true;
+        } else {
+            fileError.style.display = "none";
+            submitBtn.disabled = false;
+        }
+    });
+
+    complaintForm.addEventListener("submit", () => {
+        submitBtn.disabled = false;
+        fileError.style.display = "none";
+    });
+</script>
+{% endblock %}

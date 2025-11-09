@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Login — StanzaKey{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6 col-lg-4">
+
+        <div class="card shadow-sm border-0 login-card">
+            <div class="card-body p-4">
+
+                <h3 class="text-center mb-3 fw-bold">
+                    <i class="fa-solid fa-right-to-bracket text-primary"></i>
+                    Login
+                </h3>
+
+                <p class="text-center text-muted mb-4">
+                    Access your StanzaKey account
+                </p>
+
+                <!-- ✅ Login Form (Role INSIDE form now) -->
+                <form method="POST" action="{{ url_for('login') }}">
+
+                    <!-- ✅ FIXED: Role Selector must be INSIDE form -->
+                    <div class="mb-3 text-center">
+                        <div class="btn-group" role="group" aria-label="Role selection">
+                            <input type="radio" class="btn-check" name="role" id="roleStudent" value="student" checked>
+                            <label class="btn btn-outline-primary" for="roleStudent">
+                                <i class="fa-solid fa-user-graduate"></i> Student
+                            </label>
+
+                            <input type="radio" class="btn-check" name="role" id="roleAdmin" value="admin">
+                            <label class="btn btn-outline-primary" for="roleAdmin">
+                                <i class="fa-solid fa-user-shield"></i> Admin
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="email">
+                            <i class="fa-solid fa-envelope"></i> Email address
+                        </label>
+                        <input type="email" class="form-control form-control-lg shadow-sm" 
+                               id="email" name="email" placeholder="Enter your email" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="password">
+                            <i class="fa-solid fa-lock"></i> Password
+                        </label>
+                        <input type="password" class="form-control form-control-lg shadow-sm" 
+                               id="password" name="password" placeholder="Enter your password" required>
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg shadow">
+                            <i class="fa-solid fa-right-to-bracket"></i> Login
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="card-footer text-center py-3 bg-white border-0">
+                <small class="text-muted">
+                    Don't have an account?
+                    <a href="{{ url_for('register') }}" class="fw-semibold">Register here</a>
+                </small>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    /* Login Card Animations & Style */
+    .login-card {
+        border-radius: 18px;
+        animation: slideUp 0.6s ease;
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(6px);
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(25px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-control-lg {
+        border-radius: 10px;
+    }
+
+    .btn-outline-primary {
+        border-radius: 20px;
+    }
+</style>
+{% endblock %}

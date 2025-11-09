@@ -1,0 +1,108 @@
+/* static/style.css */
+
+/* --- Global Theme & Animations --- */
+body {
+    background-color: #f4f7f6; /* Very light blue-gray */
+    color: #333;
+}
+
+.navbar {
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* Page content fade-in */
+.content-wrapper {
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* --- Professional Card & Button Styling --- */
+.card {
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.07) !important;
+}
+
+.btn-primary {
+    background-color: #0056b3;
+    border-color: #0056b3;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: #004085;
+    border-color: #004085;
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    transition: all 0.3s ease;
+}
+.btn-secondary:hover {
+    transform: translateY(-2px);
+}
+
+.table-hover tbody tr:hover {
+    background-color: #e9ecef;
+}
+
+/* --- Admin Dashboard Cards --- */
+.card-stats {
+    border-left: 4px solid;
+    transition: all 0.3s ease;
+}
+
+.card-stats .card-title {
+    font-weight: 600;
+    color: #555;
+}
+
+.card-stats .card-text {
+    font-weight: 300;
+    font-size: 2.25rem !important;
+}
+
+.card-stats-total { border-color: #0056b3; }
+.card-stats-total .card-text { color: #0056b3; }
+
+.card-stats-resolved { border-color: #198754; }
+.card-stats-resolved .card-text { color: #198754; }
+
+.card-stats-progress { border-color: #0dcaf0; }
+.card-stats-progress .card-text { color: #0dcaf0; }
+
+.card-stats-pending { border-color: #ffc107; }
+.card-stats-pending .card-text { color: #ffc107; }
+
+/* --- Table & Modals --- */
+.table th {
+    font-weight: 600;
+    color: #004085;
+}
+
+.modal-header {
+    background-color: #0056b3;
+    color: white;
+}
+
+.modal-header .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.form-label {
+    font-weight: 500;
+}
